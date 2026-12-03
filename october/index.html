@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kurai Fight · the October version</title>
+  <meta name="description" content="The first version of Kurai Fight, as Claude Code and Codex left it in October 2026. Two fighters, one round, on a keyboard.">
+  <link rel="icon" type="image/png" href="../assets/icon/icon-64.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kuraikuto.github.io/kurai-fight/october/">
+  <meta property="og:title" content="Kurai Fight · the October version">
+  <meta property="og:description" content="The first version of Kurai Fight, as Claude Code and Codex left it in October 2026.">
+  <meta property="og:image" content="https://kuraikuto.github.io/kurai-fight/october/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="mode-1">
+  <main id="stage">
+    <canvas id="game" width="960" height="540" aria-label="Fighting game"></canvas>
+
+    <section id="title-screen" class="overlay title hidden" aria-label="Title screen">
+      <div class="title-card">
+        <img id="logo" src="assets/logo/kurai-fight.png" alt="Kurai Fight" width="2073" height="758">
+        <div class="menu" role="group" aria-label="Choose a mode">
+          <button class="btn" type="button" data-mode="1">1 Player</button>
+          <button class="btn" type="button" data-mode="2">2 Players</button>
+        </div>
+        <p class="hint">↑ ↓ to choose · Enter to start</p>
+      </div>
+    </section>
+
+    <section id="ko-screen" class="overlay hidden" aria-live="polite">
+      <div class="ko-card">
+        <h1 id="ko-title">K.O.</h1>
+        <p id="ko-winner"></p>
+        <p id="ko-score"></p>
+        <div class="menu row">
+          <button id="rematch-btn" class="btn" type="button">Rematch</button>
+          <button id="menu-btn" class="btn secondary" type="button">Title</button>
+        </div>
+        <p class="hint">Enter: rematch · Esc: title screen</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- data-code is the physical key; main.js relabels it for the keyboard layout when the browser can tell. -->
+  <footer class="help">
+    <div class="only-2"><strong class="p1">P1</strong> <kbd data-code="KeyA">A</kbd><kbd data-code="KeyD">D</kbd> move · <kbd data-code="KeyW">W</kbd> jump · <kbd data-code="KeyF">F</kbd> punch · <kbd data-code="KeyG">G</kbd> kick · <kbd data-code="KeyS">S</kbd>+<kbd data-code="KeyF">F</kbd> special</div>
+    <div class="only-2"><strong class="p2">P2</strong> <kbd>←</kbd><kbd>→</kbd> move · <kbd>↑</kbd> jump · <kbd data-code="KeyK">K</kbd> punch · <kbd data-code="KeyL">L</kbd> kick · <kbd>↓</kbd>+<kbd data-code="KeyK">K</kbd> special</div>
+    <div class="only-1"><strong class="p1">YOU</strong> <kbd>←</kbd><kbd>→</kbd> move · <kbd>↑</kbd> jump · <kbd data-code="KeyK">K</kbd> punch · <kbd data-code="KeyL">L</kbd> kick · <kbd>↓</kbd>+<kbd data-code="KeyK">K</kbd> special
+      <span class="or">(or <kbd data-code="KeyA">A</kbd><kbd data-code="KeyD">D</kbd> <kbd data-code="KeyW">W</kbd> <kbd data-code="KeyF">F</kbd> <kbd data-code="KeyG">G</kbd> <kbd data-code="KeyS">S</kbd>+<kbd data-code="KeyF">F</kbd>)</span></div>
+    <div>Hold back (away from your opponent) to block</div>
+    <div><a href="../" style="color:inherit">Play the new version</a></div>
+    <div class="layout-note">Letter keys work by position: on an AZERTY keyboard, move with <kbd>Q</kbd><kbd>D</kbd> and jump with <kbd>Z</kbd></div>
+  </footer>
+
+  <!-- Load order matters: each file adds to the global KF namespace. -->
+  <script src="js/config.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/fighter.js"></script>
+  <script src="js/projectile.js"></script>
+  <script src="js/views/placeholder-view.js"></script>
+  <script src="js/views/sprite-view.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/ko-screen.js"></script>
+  <script src="js/title-screen.js"></script>
+  <script src="js/cpu.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

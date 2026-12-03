@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0d0e14">
+  <title>Kurai Fight · a fighting game in your browser</title>
+  <meta name="description" content="A one-on-one fighting game that runs in your browser. Three fighters, best of three, against the computer or a friend on the same keyboard. It plays on a phone too.">
+  <link rel="icon" type="image/png" href="assets/icon/icon-64.png">
+  <link rel="apple-touch-icon" href="assets/icon/icon-180.png">
+  <!-- What a shared link shows. -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kuraikuto.github.io/kurai-fight/">
+  <meta property="og:title" content="Kurai Fight">
+  <meta property="og:description" content="A one-on-one fighting game that runs in your browser. Three fighters, best of three, against the computer or a friend on the same keyboard. It plays on a phone too.">
+  <meta property="og:image" content="https://kuraikuto.github.io/kurai-fight/assets/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kurai, Hana and the robot facing off on a rooftop at sunset, under the Kurai Fight logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="mode-1">
+  <noscript><p>Kurai Fight needs JavaScript to run. Turn it on for this page and reload.</p></noscript>
+  <main id="stage">
+    <canvas id="game" width="960" height="540" aria-label="Fighting game"></canvas>
+
+    <section id="title-screen" class="overlay title hidden" aria-label="Title screen">
+      <div class="title-card">
+        <img id="logo" src="assets/logo/kurai-fight.png" alt="Kurai Fight" width="2073" height="758">
+        <div class="menu" role="group" aria-label="Choose a mode">
+          <button class="btn" type="button" data-mode="1">1 Player</button>
+          <button class="btn" type="button" data-mode="2">2 Players</button>
+        </div>
+        <p class="hint keys-only">↑ ↓ to choose · Enter to start</p>
+        <p class="hint touch-only">Best of three · hold away from your opponent to block</p>
+      </div>
+      <div class="credits">
+        <p>Code: Claude (Anthropic), with the notes carried by hand</p>
+        <p>Codex — Fighter and arena art, character animation, and playtesting</p>
+      </div>
+    </section>
+
+    <!-- The cards are made from KF.FIGHTERS (js/select-screen.js). The stage
+         behind shows the two fighters being chosen. -->
+    <section id="select-screen" class="overlay select hidden" aria-label="Choose the fighters">
+      <button id="select-back" class="tool back" type="button" aria-label="Back">◀</button>
+      <div class="select-card">
+        <h1 id="select-title" aria-live="polite">Choose your fighter</h1>
+        <div id="roster" class="roster" role="group" aria-label="Fighters"></div>
+        <p class="hint keys-only">← → to choose · Enter to pick · Esc to go back</p>
+      </div>
+    </section>
+
+    <section id="ko-screen" class="overlay hidden" aria-live="polite">
+      <div class="ko-card">
+        <h1 id="ko-title">K.O.</h1>
+        <p id="ko-winner"></p>
+        <p id="ko-score"></p>
+        <p id="ko-series"></p>
+        <div class="menu row">
+          <button id="rematch-btn" class="btn" type="button">Rematch</button>
+          <button id="fighters-btn" class="btn secondary" type="button">Fighters</button>
+          <button id="menu-btn" class="btn secondary" type="button">Title</button>
+        </div>
+        <p class="hint keys-only">Enter: rematch · Esc: title screen</p>
+      </div>
+    </section>
+
+    <section id="pause-screen" class="overlay hidden" aria-label="Paused">
+      <div class="ko-card">
+        <h1 id="pause-title">PAUSED</h1>
+        <div class="menu grid">
+          <button id="resume-btn" class="btn" type="button">Resume</button>
+          <button id="restart-btn" class="btn secondary" type="button">Restart match</button>
+          <button id="pause-sound-btn" class="btn secondary" type="button">Sound: on</button>
+          <button id="quit-btn" class="btn secondary" type="button">Title</button>
+        </div>
+        <p class="hint keys-only">Esc or P: resume · M: sound</p>
+        <p class="hint touch-only">Hold ◀ or ▶ away from your opponent to block</p>
+      </div>
+    </section>
+
+    <!-- Small buttons under the timer: sound on/off, and pause during a round. -->
+    <div class="stage-tools">
+      <button id="sound-btn" class="tool" type="button" aria-label="Sound on or off" aria-pressed="true">♪</button>
+      <button id="pause-btn" class="tool" type="button" aria-label="Pause">❚❚</button>
+    </div>
+  </main>
+
+  <!-- On-screen buttons for phones: left thumb moves, right thumb acts.
+       Shown once the screen is touched (js/touch.js, body.touch in the CSS). -->
+  <div id="touch" aria-hidden="true">
+    <div class="pad move">
+      <span class="tkey" data-key="left">◀</span>
+      <span class="tkey" data-key="right">▶</span>
+    </div>
+    <div class="pad act">
+      <span class="tkey jump" data-key="up">Jump</span>
+      <span class="tkey special" data-key="special" id="touch-special">Dash</span>
+      <span class="tkey punch" data-key="punch">Punch</span>
+      <span class="tkey kick" data-key="kick">Kick</span>
+    </div>
+  </div>
+
+  <!-- data-code is the physical key; main.js relabels it for the keyboard layout when the browser can tell. -->
+  <footer class="help">
+    <div class="only-2"><strong class="p1">P1</strong> <kbd data-code="KeyA">A</kbd><kbd data-code="KeyD">D</kbd> move · <kbd data-code="KeyW">W</kbd> jump · <kbd data-code="KeyF">F</kbd> punch · <kbd data-code="KeyG">G</kbd> kick · <kbd data-code="KeyS">S</kbd>+<kbd data-code="KeyF">F</kbd> special</div>
+    <div class="only-2"><strong class="p2">P2</strong> <kbd>←</kbd><kbd>→</kbd> move · <kbd>↑</kbd> jump · <kbd data-code="KeyK">K</kbd> punch · <kbd data-code="KeyL">L</kbd> kick · <kbd>↓</kbd>+<kbd data-code="KeyK">K</kbd> special</div>
+    <div class="only-1"><strong class="p1">YOU</strong> <kbd>←</kbd><kbd>→</kbd> move · <kbd>↑</kbd> jump · <kbd data-code="KeyK">K</kbd> punch · <kbd data-code="KeyL">L</kbd> kick · <kbd>↓</kbd>+<kbd data-code="KeyK">K</kbd> special
+      <span class="or">(or <kbd data-code="KeyA">A</kbd><kbd data-code="KeyD">D</kbd> <kbd data-code="KeyW">W</kbd> <kbd data-code="KeyF">F</kbd> <kbd data-code="KeyG">G</kbd> <kbd data-code="KeyS">S</kbd>+<kbd data-code="KeyF">F</kbd>)</span></div>
+    <div>Hold back (away from your opponent) to block</div>
+    <div><kbd>Esc</kbd> pause · <kbd>M</kbd> sound</div>
+    <div><a href="october/" style="color:inherit">Play the October version</a></div>
+    <div class="layout-note">Letter keys work by position: on an AZERTY keyboard, move with <kbd>Q</kbd><kbd>D</kbd> and jump with <kbd>Z</kbd></div>
+  </footer>
+
+  <!-- Load order matters: each file adds to the global KF namespace. -->
+  <script src="js/config.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/fighter.js"></script>
+  <script src="js/projectile.js"></script>
+  <script src="js/views/placeholder-view.js"></script>
+  <script src="js/views/sprite-view.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/touch.js"></script>
+  <script src="js/display.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/ko-screen.js"></script>
+  <script src="js/pause-screen.js"></script>
+  <script src="js/title-screen.js"></script>
+  <script src="js/select-screen.js"></script>
+  <script src="js/cpu.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
